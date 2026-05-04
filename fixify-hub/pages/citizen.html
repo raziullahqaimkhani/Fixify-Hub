@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixiFy Hub — Citizen Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* ======= GOOGLE FONT ======= */
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f0fdf9; }
+
+    /* ======= TEAL GRADIENT SIDEBAR ======= */
+    .sidebar {
+      background: linear-gradient(180deg, #042f2e 0%, #0d6b61 55%, #0f9488 100%);
+      border-right: none;
+      box-shadow: 4px 0 30px rgba(0,0,0,.18);
+    }
+    .sidebar-logo { border-bottom: 1px solid rgba(255,255,255,.1); }
+    .logo-text strong { color: #fff; font-size: 1rem; }
+    .logo-text span   { color: rgba(255,255,255,.45); }
+    .logo-mark { background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.22); }
+
+    .nav-item { color: rgba(255,255,255,.58); border-radius: 10px; margin: 1px 8px; }
+    .nav-item svg { opacity: .75; }
+    .nav-item:hover { background: rgba(255,255,255,.1); color: rgba(255,255,255,.9); }
+    .nav-item:hover svg { opacity: 1; }
+    .nav-item.active {
+      background: rgba(255,255,255,.17);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 #5eead4;
+    }
+    .nav-item.active svg { opacity: 1; }
+    .nav-badge { background: #f87171; color: #fff; font-weight: 700; }
+
+    .sidebar-footer { border-top: 1px solid rgba(255,255,255,.1); }
+    .sidebar-user:hover { background: rgba(255,255,255,.08); border-radius: 10px; }
+    .user-info strong { color: #fff; }
+    .user-info span   { color: rgba(255,255,255,.45); }
+    .user-avatar {
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      font-weight: 700;
+      border: 1.5px solid rgba(255,255,255,.25);
+    }
+    .btn-ghost { color: rgba(255,255,255,.55); }
+    .btn-ghost:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .sidebar-toggle { background: #0d9488; border-color: transparent; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    .sidebar-toggle svg { color: #fff; }
+
+    /* ======= MAIN BG ======= */
+    .main-content { background: #f0fdf9; }
+
+    /* ======= ONBOARD OVERLAY ======= */
+    .ob-overlay {
+      position: fixed; inset: 0; z-index: 900;
+      background: linear-gradient(145deg, #042f2e 0%, #0a5c54 50%, #14b8a6 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.25rem;
+    }
+    .ob-card {
+      width: 100%; max-width: 450px;
+      background: #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 50px 120px rgba(0,0,0,.35);
+      animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes popIn { from { opacity:0; transform:scale(.88) translateY(20px); } to { opacity:1; transform:none; } }
+    .ob-head {
+      background: linear-gradient(130deg, #042f2e 0%, #0d9488 100%);
+      padding: 2rem 2rem 1.75rem;
+      position: relative; overflow: hidden;
+    }
+    .ob-head::after {
+      content:'';
+      position:absolute; width:220px; height:220px; border-radius:50%;
+      background:rgba(255,255,255,.05); right:-60px; top:-70px;
+    }
+    .ob-head-logo {
+      display:flex; align-items:center; gap:.625rem;
+      margin-bottom:1.25rem; position:relative; z-index:1;
+    }
+    .ob-logomark {
+      width:38px; height:38px; border-radius:10px;
+      background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.28);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .ob-head h2 { font-size:1.35rem; font-weight:800; color:#fff; letter-spacing:-.025em; position:relative;z-index:1; }
+    .ob-head p  { font-size:.83rem; color:rgba(255,255,255,.7); margin-top:.3rem; position:relative;z-index:1; line-height:1.55; }
+    .ob-body { padding:1.75rem 2rem 2rem; }
+    .ob-fields { display:flex; flex-direction:column; gap:.875rem; }
+    .ob-note {
+      font-size:.72rem; color:var(--gray-400);
+      text-align:center; margin-top:1rem; line-height:1.65;
+    }
+    .ob-note strong { color:var(--teal); }
+    .ob-btn {
+      width:100%; padding:.875rem; border:none; border-radius:12px;
+      background: linear-gradient(135deg, #0d9488, #0a6e65);
+      color:#fff; font-family:inherit; font-size:.95rem; font-weight:700;
+      cursor:pointer; margin-top:.375rem;
+      display:flex; align-items:center; justify-content:center; gap:.5rem;
+      box-shadow: 0 6px 20px rgba(13,148,136,.35);
+      transition: all .2s;
+    }
+    .ob-btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(13,148,136,.4); }
+
+    /* ======= WELCOME BANNER ======= */
+    .wb {
+      background: linear-gradient(120deg, #042f2e 0%, #0d9488 65%, #2dd4bf 100%);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.75rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; position: relative; overflow: hidden;
+      box-shadow: 0 8px 32px rgba(13,148,136,.2);
+    }
+    .wb::before {
+      content:''; position:absolute; width:280px; height:280px; border-radius:50%;
+      background:rgba(255,255,255,.05); right:-60px; top:-90px;
+    }
+    .wb::after {
+      content:''; position:absolute; width:150px; height:150px; border-radius:50%;
+      background:rgba(255,255,255,.04); right:130px; bottom:-50px;
+    }
+    .wb-text { position:relative; z-index:1; }
+    .wb-text h2 { font-size:1.25rem; font-weight:800; color:#fff; letter-spacing:-.025em; margin-bottom:.3rem; }
+    .wb-text p  { font-size:.82rem; color:rgba(255,255,255,.72); line-height:1.5; }
+    .wb-av {
+      width:58px; height:58px; border-radius:50%;
+      background:rgba(255,255,255,.18); border:2.5px solid rgba(255,255,255,.32);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.15rem; font-weight:800; color:#fff;
+      flex-shrink:0; position:relative;z-index:1;
+    }
+
+    /* ======= STAT CARDS ======= */
+    .stats-grid { margin-bottom: 1.75rem; }
+    .stat-card {
+      border-radius: 14px;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(13,148,136,.14); }
+    .stat-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:.875rem;
+    }
+
+    /* ======= QUICK ACTION BUTTONS ======= */
+    .qa-grid {
+      display:flex; gap:.875rem; margin-bottom:1.75rem; flex-wrap:wrap;
+    }
+    .qa-btn {
+      flex:1; min-width:140px;
+      display:flex; align-items:center; gap:.75rem;
+      padding:.95rem 1.25rem;
+      border-radius:13px; border:none; cursor:pointer;
+      font-family:inherit; font-weight:600; font-size:.875rem;
+      transition:all .2s; text-align:left;
+    }
+    .qa-primary {
+      background: linear-gradient(135deg, #0d9488, #0a6e65);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(13,148,136,.28);
+    }
+    .qa-primary:hover { transform:translateY(-3px); box-shadow:0 10px 28px rgba(13,148,136,.38); }
+    .qa-outline { background:#fff; color:var(--gray-700); border:1.5px solid var(--gray-200); }
+    .qa-outline:hover { border-color:var(--teal); color:var(--teal); transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,.08); }
+    .qa-icon { width:38px; height:38px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+
+    /* ======= SECTION HEADER ======= */
+    .sec-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+    .sec-title { font-size:.95rem; font-weight:700; color:var(--gray-800); }
+    .sec-link { font-size:.8rem; color:var(--teal); cursor:pointer; font-weight:600; transition:color .15s; }
+    .sec-link:hover { color:#0a6e65; text-decoration:underline; }
+
+    /* ======= ISSUE ROW ======= */
+    .i-row {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: .625rem;
+      cursor: pointer;
+      display: grid; align-items: center; gap: 1rem;
+      grid-template-columns: 1fr auto auto;
+      transition: all .2s;
+    }
+    .i-row:hover { border-color: var(--teal); box-shadow: 0 4px 18px rgba(13,148,136,.12); transform: translateX(4px); }
+
+    /* ======= EMPTY STATE ======= */
+    .es {
+      background: #fff; border: 2px dashed #b2f5ea; border-radius: 16px;
+      padding: 3rem 2rem; text-align: center;
+    }
+    .es-icon {
+      width: 66px; height: 66px; border-radius: 50%;
+      background: linear-gradient(135deg, #ccfbf1, #a7f3d0);
+      display:flex; align-items:center; justify-content:center;
+      margin: 0 auto 1.125rem;
+    }
+    .es h3 { font-size:1rem; font-weight:700; color:var(--gray-700); margin-bottom:.4rem; }
+    .es p  { font-size:.835rem; color:var(--gray-400); margin-bottom:1.25rem; line-height:1.6; }
+
+    /* ======= STEPS BAR ======= */
+    .steps { display:flex; gap:.5rem; margin-bottom:1.5rem; }
+    .step-bar { flex:1; height:4px; border-radius:9999px; background:var(--gray-200); transition:background .35s; }
+    .step-bar.done { background: var(--teal); }
+    .step-label { font-size:.7rem; color:var(--teal); font-weight:700; text-transform:uppercase; letter-spacing:.07em; margin-bottom:1.125rem; }
+
+    /* ======= FORM ======= */
+    .fgrp { display:flex; flex-direction:column; gap:.35rem; }
+    .flbl { font-size:.79rem; font-weight:600; color:var(--gray-600); }
+    .req  { color:#ef4444; }
+    .form-stack { display:flex; flex-direction:column; gap:.875rem; }
+
+    /* ======= UPLOAD ======= */
+    .upload-zone {
+      border:2px dashed var(--gray-300); border-radius:12px;
+      padding:1.75rem 1rem; text-align:center; cursor:pointer;
+      transition:all .2s; background:var(--gray-50); display:block;
+    }
+    .upload-zone:hover { border-color:var(--teal); background:var(--teal-faint); }
+    .upload-zone.has-file { border-color:#10b981; background:#f0fdf4; }
+    .upload-zone p { font-size:.8rem; color:var(--gray-500); margin-top:.375rem; }
+
+    /* ======= CONFIRM CARD ======= */
+    .confirm-card {
+      background:#fff; border-radius:18px; padding:2.75rem 2rem;
+      text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.08);
+    }
+    .confirm-icon {
+      width:72px; height:72px; border-radius:50%;
+      background:linear-gradient(135deg, #d1fae5, #a7f3d0);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 1.5rem;
+      box-shadow:0 8px 28px rgba(16,185,129,.22);
+    }
+    .ticket-box {
+      background:var(--teal-faint); border:1px solid #a7f3d0;
+      border-radius:12px; padding:1rem 1.25rem; margin-bottom:1rem;
+    }
+
+    /* ======= ISSUE CARD (My Issues) ======= */
+    .ic {
+      background:#fff; border:1px solid var(--gray-200);
+      border-radius:14px; padding:1.5rem; margin-bottom:.875rem;
+      transition:box-shadow .2s;
+    }
+    .ic:hover { box-shadow:0 8px 26px rgba(0,0,0,.08); }
+
+    /* ======= ALERT CARD ======= */
+    .al-card {
+      background:#fff; border:1px solid var(--gray-200);
+      border-left:4px solid transparent;
+      border-radius:11px; padding:1rem 1.25rem;
+      margin-bottom:.625rem;
+      display:flex; align-items:center; gap:1rem;
+      transition:box-shadow .15s;
+    }
+    .al-card:hover { box-shadow:0 4px 14px rgba(0,0,0,.07); }
+    .al-unread { border-left-color:var(--teal); }
+    .al-dot { width:8px; height:8px; border-radius:50%; background:var(--teal); flex-shrink:0; }
+
+    /* ======= PAGE HEADER TINT ======= */
+    .page-header { background:#ecfdf5 !important; border-bottom:1px solid #a7f3d0 !important; }
+    .page-header h1 { color:#042f2e !important; }
+    .page-header p  { color:#0d6b61 !important; }
+  </style>
+</head>
+<body>
+
+<!-- ===== ONBOARDING ===== -->
+<div class="ob-overlay" id="obOverlay">
+  <div class="ob-card">
+    <div class="ob-head">
+      <div class="ob-head-logo">
+        <div class="ob-logomark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <span style="font-weight:700;color:#fff;font-size:.95rem">FixiFy Hub</span>
+      </div>
+      <h2>Welcome! Let's get you set up</h2>
+      <p>A few quick details so we can personalize your experience and help you track your reports.</p>
+    </div>
+    <div class="ob-body">
+      <div class="ob-fields">
+        <div class="fgrp">
+          <label class="flbl">Full Name <span class="req">*</span></label>
+          <div class="input-with-icon">
+            <svg class="inp-icon-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input id="ob_name" class="inp" placeholder="e.g. Ahmed Khan" onkeydown="if(event.key==='Enter')document.getElementById('ob_addr').focus()">
+          </div>
+        </div>
+        <div class="fgrp">
+          <label class="flbl">Home Address</label>
+          <div class="input-with-icon">
+            <svg class="inp-icon-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <input id="ob_addr" class="inp" placeholder="e.g. Street 5, F-8, Islamabad" onkeydown="if(event.key==='Enter')document.getElementById('ob_contact').focus()">
+          </div>
+        </div>
+        <div class="fgrp">
+          <label class="flbl">Phone or Email</label>
+          <div class="input-with-icon">
+            <svg class="inp-icon-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.9 1.2 2 2 0 012.92 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            <input id="ob_contact" class="inp" placeholder="03XX-XXXXXXX or email@example.com" onkeydown="if(event.key==='Enter')completeOnboard()">
+          </div>
+        </div>
+        <button class="ob-btn" onclick="completeOnboard()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          Get Started
+        </button>
+      </div>
+      <p class="ob-note">Your data is saved <strong>only on your device</strong>.<br>We never share it with anyone.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <strong>FixiFy Hub</strong>
+        <span>Civic Platform</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" id="nav-home" onclick="navTo('home')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" id="nav-report" onclick="navTo('report')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Report Issue
+      </div>
+      <div class="nav-item" id="nav-issues" onclick="navTo('issues')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        My Issues
+      </div>
+      <div class="nav-item" id="nav-alerts" onclick="navTo('alerts')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        Alerts
+        <span class="nav-badge" id="alertBadge">3</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <strong id="userName">Loading…</strong>
+          <span>Citizen</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-full" style="margin-top:.5rem;font-size:.8rem" onclick="window.location.href='../index.html'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile toggle -->
+  <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <main class="main-content">
+
+    <!-- ===== SCREEN: HOME ===== -->
+    <div id="screen-home" class="screen active">
+      <div class="page-header">
+        <h1 id="welcomeMsg">Dashboard</h1>
+        <p>Your civic engagement overview</p>
+      </div>
+      <div class="page-body">
+
+        <!-- Welcome Banner -->
+        <div class="wb">
+          <div class="wb-text">
+            <h2 id="bannerGreet">Good day!</h2>
+            <p id="bannerSub">You are helping make your community a better place.</p>
+          </div>
+          <div class="wb-av" id="bannerAv">?</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card" style="border-top:3px solid var(--teal)">
+            <div class="stat-icon" style="background:var(--teal-mist)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="stat-label">Total Reports</div>
+            <div class="stat-value" id="cTotal" style="color:var(--teal)">0</div>
+          </div>
+          <div class="stat-card" style="border-top:3px solid var(--warn)">
+            <div class="stat-icon" style="background:#fef3c7">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value" id="cPending" style="color:var(--warn)">0</div>
+          </div>
+          <div class="stat-card" style="border-top:3px solid var(--success)">
+            <div class="stat-icon" style="background:var(--success-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value" id="cResolved" style="color:var(--success)">0</div>
+          </div>
+          <div class="stat-card" style="border-top:3px solid #8b5cf6">
+            <div class="stat-icon" style="background:#ede9fe">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div class="stat-label">Trust Score</div>
+            <div class="stat-value" id="karmaVal" style="color:#7c3aed">78</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="qa-grid">
+          <button class="qa-btn qa-primary" onclick="navTo('report')">
+            <div class="qa-icon" style="background:rgba(255,255,255,.18)">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            </div>
+            <div>
+              <div style="font-size:.925rem">Report an Issue</div>
+              <div style="font-size:.72rem;opacity:.75;font-weight:400;margin-top:1px">Submit a new complaint</div>
+            </div>
+          </button>
+          <button class="qa-btn qa-outline" onclick="navTo('issues')">
+            <div class="qa-icon" style="background:var(--teal-mist)">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div>My Issues</div>
+              <div style="font-size:.72rem;color:var(--gray-400);font-weight:400;margin-top:1px">View & track reports</div>
+            </div>
+          </button>
+          <button class="qa-btn qa-outline" onclick="navTo('alerts')">
+            <div class="qa-icon" style="background:#fef3c7">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            </div>
+            <div>
+              <div>Notifications</div>
+              <div style="font-size:.72rem;color:var(--gray-400);font-weight:400;margin-top:1px">Status updates</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="sec-hd">
+          <span class="sec-title">Recent Activity</span>
+          <span class="sec-link" onclick="navTo('issues')">View all →</span>
+        </div>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: REPORT ===== -->
+    <div id="screen-report" class="screen">
+      <div class="page-header">
+        <h1>Report an Issue</h1>
+        <p>Fill in the details below to submit a civic complaint</p>
+      </div>
+      <div class="page-body" style="max-width:560px">
+        <div class="steps">
+          <div class="step-bar done" id="sb1"></div>
+          <div class="step-bar" id="sb2"></div>
+          <div class="step-bar" id="sb3"></div>
+        </div>
+        <div class="card" style="padding:1.75rem;border-radius:16px;border:1px solid #a7f3d0">
+
+          <!-- Step 1 -->
+          <div id="step1">
+            <p class="step-label">Step 1 of 3 — Your Information</p>
+            <div class="form-stack">
+              <div class="fgrp">
+                <label class="flbl">Full Name <span class="req">*</span></label>
+                <div class="input-with-icon">
+                  <svg class="inp-icon-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <input id="rName" class="inp" placeholder="Your full name">
+                </div>
+              </div>
+              <div class="fgrp">
+                <label class="flbl">Home Address</label>
+                <input id="rAddr" class="inp" placeholder="Your address (optional)">
+              </div>
+              <div class="fgrp">
+                <label class="flbl">Phone or Email</label>
+                <input id="rContact" class="inp" placeholder="For follow-up updates (optional)">
+              </div>
+            </div>
+            <button onclick="goStep(2)" class="btn btn-primary btn-full" style="margin-top:1.5rem;padding:.85rem;border-radius:11px">
+              Continue →
+            </button>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="step2" style="display:none">
+            <p class="step-label">Step 2 of 3 — Issue Details</p>
+            <div class="form-stack">
+              <div class="fgrp">
+                <label class="flbl">Category <span class="req">*</span></label>
+                <select id="rCategory" class="inp">
+                  <option value="">Select a category</option>
+                  <option>Pot Hole</option>
+                  <option>Broken Streetlight</option>
+                  <option>Illegal Dumping</option>
+                  <option>Overgrown Vegetation</option>
+                  <option>Water Leak</option>
+                  <option>Damaged Sidewalk</option>
+                  <option>Graffiti</option>
+                  <option>Noise Complaint</option>
+                  <option>Fallen Tree</option>
+                  <option>Traffic Signal Issue</option>
+                  <option>Sewage Problem</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="fgrp" id="otherCatGroup" style="display:none">
+                <label class="flbl">Specify Issue Type</label>
+                <input id="rOtherCategory" class="inp" placeholder="Describe the issue type">
+              </div>
+              <div id="urgencyBox" style="display:none;padding:.75rem 1rem;border-radius:9px;background:var(--teal-faint);border:1px solid #a7f3d0;font-size:.82rem;color:var(--gray-600)"></div>
+              <div class="fgrp">
+                <label class="flbl">Description <span class="req">*</span></label>
+                <textarea id="rDesc" rows="4" class="inp" placeholder="Describe the problem clearly. The more detail, the faster it gets resolved."></textarea>
+              </div>
+            </div>
+            <div style="display:flex;gap:.75rem;margin-top:1.5rem">
+              <button onclick="goStep(1)" class="btn btn-outline" style="flex:1;border-radius:11px">← Back</button>
+              <button onclick="goStep(3)" class="btn btn-primary" style="flex:1;border-radius:11px">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="step3" style="display:none">
+            <p class="step-label">Step 3 of 3 — Location & Evidence</p>
+            <div class="form-stack">
+              <div class="fgrp">
+                <label class="flbl">Location <span class="req">*</span></label>
+                <input id="rLocation" class="inp" placeholder="Street address or landmark">
+              </div>
+              <input type="hidden" id="rCoords">
+              <button onclick="useGPS()" class="btn btn-outline btn-full" style="border-radius:11px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M2 12h4m12 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/></svg>
+                Use My Current Location
+              </button>
+              <p id="gpsMsg" style="display:none;font-size:.78rem;color:var(--success);background:var(--success-bg);padding:.625rem .875rem;border-radius:8px">✓ Location captured</p>
+              <div style="height:110px;border-radius:11px;background:var(--gray-100);border:1px solid var(--gray-200);display:flex;align-items:center;justify-content:center;gap:.5rem">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span style="font-size:.8rem;color:var(--gray-400)">Map preview</span>
+              </div>
+              <label class="upload-zone" id="uploadBox">
+                <input type="file" id="rPhoto" accept="image/*" style="display:none" onchange="handlePhoto(this)">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p>Click to upload evidence photo <span style="color:var(--gray-400)">(optional)</span></p>
+                <p id="photoName" style="color:var(--teal);font-size:.75rem;font-weight:600;margin-top:.25rem"></p>
+              </label>
+            </div>
+            <div style="display:flex;gap:.75rem;margin-top:1.5rem">
+              <button onclick="goStep(2)" class="btn btn-outline" style="flex:1;border-radius:11px">← Back</button>
+              <button onclick="doSubmit()" class="btn btn-primary" style="flex:1;border-radius:11px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Submit Report
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: CONFIRM ===== -->
+    <div id="screen-confirm" class="screen">
+      <div class="page-body" style="max-width:460px;padding-top:3rem">
+        <div class="confirm-card">
+          <div class="confirm-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2 style="font-size:1.35rem;font-weight:800;color:var(--gray-900);margin-bottom:.5rem">Report Submitted!</h2>
+          <p style="color:var(--gray-500);font-size:.875rem;margin-bottom:.875rem">Your issue is logged and being reviewed.</p>
+          <div class="ticket-box">
+            <p style="font-size:.72rem;color:var(--gray-400);margin-bottom:.25rem">Your Tracking ID</p>
+            <p id="ticketId" class="mono" style="color:var(--teal);font-weight:800;font-size:1.15rem;letter-spacing:.04em"></p>
+          </div>
+          <p style="font-size:.8rem;color:var(--gray-400);margin-bottom:1.75rem;line-height:1.65">You will receive updates as your issue is reviewed, dispatched, and resolved.</p>
+          <div style="display:flex;gap:.75rem">
+            <button onclick="navTo('home')" class="btn btn-primary" style="flex:1;border-radius:11px">Dashboard</button>
+            <button onclick="navTo('issues')" class="btn btn-outline" style="flex:1;border-radius:11px">My Issues</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: MY ISSUES ===== -->
+    <div id="screen-issues" class="screen">
+      <div class="page-header">
+        <h1>My Issues</h1>
+        <p>Track the status of all your submitted reports</p>
+      </div>
+      <div class="page-body">
+        <div id="submissionsList"></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: ALERTS ===== -->
+    <div id="screen-alerts" class="screen">
+      <div class="page-header">
+        <h1>Alerts</h1>
+        <p>Notifications and status updates</p>
+      </div>
+      <div class="page-body" style="max-width:580px">
+        <div id="alertList"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../js/data.js"></script>
+<script>
+  // ===== ONBOARDING =====
+  let storedName    = localStorage.getItem('fh_userName')    || '';
+  let storedAddr    = localStorage.getItem('fh_userAddr')    || '';
+  let storedContact = localStorage.getItem('fh_userContact') || '';
+
+  function completeOnboard() {
+    const n = document.getElementById('ob_name').value.trim();
+    if (!n) {
+      showToast('Please enter your name to continue.', 'warn');
+      document.getElementById('ob_name').focus();
+      return;
+    }
+    storedName    = n;
+    storedAddr    = document.getElementById('ob_addr').value.trim();
+    storedContact = document.getElementById('ob_contact').value.trim();
+    localStorage.setItem('fh_userName', storedName);
+    localStorage.setItem('fh_userAddr', storedAddr);
+    localStorage.setItem('fh_userContact', storedContact);
+    document.getElementById('obOverlay').style.display = 'none';
+    initApp();
+  }
+
+  // Skip onboarding if name already saved
+  if (storedName) {
+    document.getElementById('obOverlay').style.display = 'none';
+    initApp();
+  }
+
+  function initApp() {
+    // Sidebar
+    document.getElementById('userName').textContent = storedName;
+    document.getElementById('userAvatar').textContent =
+      storedName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    // Greeting
+    const h = new Date().getHours();
+    const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const first = storedName.split(' ')[0];
+    document.getElementById('welcomeMsg').textContent  = g + ', ' + first;
+    document.getElementById('bannerGreet').textContent = g + ', ' + first + '!';
+    document.getElementById('bannerSub').textContent   = 'You are helping make your community a better place.';
+    document.getElementById('bannerAv').textContent    =
+      storedName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    // Pre-fill form
+    document.getElementById('rName').value = storedName;
+    if (storedAddr) document.getElementById('rAddr').value = storedAddr;
+    if (storedContact) document.getElementById('rContact').value = storedContact;
+    renderHome();
+  }
+
+  // ===== NAVIGATION =====
+  function navTo(page) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const scr = document.getElementById('screen-' + page);
+    if (scr) scr.classList.add('active');
+    const nav = document.getElementById('nav-' + page);
+    if (nav) nav.classList.add('active');
+    if (page === 'home')   renderHome();
+    if (page === 'issues') renderIssues();
+    if (page === 'alerts') renderAlerts();
+    if (page === 'report') {
+      goStep(1);
+      document.getElementById('rName').value = storedName;
+      if (storedAddr) document.getElementById('rAddr').value = storedAddr;
+    }
+    document.getElementById('sidebar').classList.remove('open');
+    window.scrollTo(0, 0);
+  }
+
+  // ===== HOME =====
+  function renderHome() {
+    const mine = issues.filter(i => i.name === storedName || i.name === 'Ali Khan');
+    document.getElementById('cTotal').textContent    = mine.length;
+    document.getElementById('cPending').textContent  = mine.filter(i => !['Resolved','Duplicate','Rejected'].includes(i.status)).length;
+    document.getElementById('cResolved').textContent = mine.filter(i => i.status === 'Resolved').length;
+    document.getElementById('karmaVal').textContent  = karmaScore;
+
+    const c = document.getElementById('recentActivity');
+    const slice = mine.slice(0, 5);
+    if (!slice.length) {
+      c.innerHTML = `<div class="es">
+        <div class="es-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h3>No reports yet</h3>
+        <p>See something broken in your area?<br>Report it and we'll get it fixed.</p>
+        <button onclick="navTo('report')" class="btn btn-primary" style="border-radius:11px;padding:.7rem 1.5rem">Report Your First Issue</button>
+      </div>`;
+      return;
+    }
+    c.innerHTML = slice.map(i => `
+      <div class="i-row" onclick="navTo('issues')">
+        <div>
+          <p style="font-weight:700;font-size:.9rem;color:var(--gray-800)">${i.category}</p>
+          <p style="font-size:.72rem;color:var(--gray-400);margin-top:3px">${i.id} · ${i.location} · ${i.date}</p>
+        </div>
+        ${prioTag(i.priority)}
+        ${statusPill(i.status)}
+      </div>`).join('');
+  }
+
+  // ===== REPORT STEPS =====
+  function goStep(n) {
+    if (n === 2) {
+      const name = document.getElementById('rName').value.trim();
+      if (!name) { showToast('Please enter your name.', 'warn'); return; }
+    }
+    if (n === 3) {
+      if (!document.getElementById('rCategory').value) { showToast('Please select a category.', 'warn'); return; }
+      if (!document.getElementById('rDesc').value.trim()) { showToast('Please describe the issue.', 'warn'); return; }
+    }
+    currentStep = n;
+    [1,2,3].forEach(s => {
+      document.getElementById('step'+s).style.display = s===n ? 'block' : 'none';
+      const bar = document.getElementById('sb'+s);
+      if (bar) bar.classList.toggle('done', s<=n);
+    });
+  }
+
+  document.getElementById('rCategory').addEventListener('change', function() {
+    const cat = this.value, p = getPriority(cat);
+    const ub = document.getElementById('urgencyBox');
+    document.getElementById('otherCatGroup').style.display = cat==='Other' ? 'flex' : 'none';
+    if (cat) {
+      ub.style.display = 'block';
+      const icons = { High:'🔴', Medium:'🟡', Low:'🟢' };
+      const clr   = { High:'var(--danger)', Medium:'var(--warn)', Low:'var(--success)' };
+      ub.innerHTML = `${icons[p]} Priority detected: <strong style="color:${clr[p]}">${p}</strong>${p==='High'?' — will be fast-tracked':''}`;
+    } else { ub.style.display = 'none'; }
+  });
+
+  function useGPS() {
+    document.getElementById('rCoords').value = '33.6844,73.0479';
+    document.getElementById('rLocation').value = 'Near Faisal Mosque, Islamabad';
+    document.getElementById('gpsMsg').style.display = 'block';
+    showToast('Location captured.', 'success');
+  }
+
+  function handlePhoto(input) {
+    if (input.files[0]) {
+      document.getElementById('photoName').textContent = '✓ ' + input.files[0].name;
+      document.getElementById('uploadBox').classList.add('has-file');
+    }
+  }
+
+  function doSubmit() {
+    let cat = document.getElementById('rCategory').value;
+    if (!cat) { showToast('Please select a category.', 'warn'); return; }
+    if (cat==='Other') { cat = document.getElementById('rOtherCategory').value.trim(); if (!cat) { showToast('Please specify the issue type.', 'warn'); return; } }
+    const name = document.getElementById('rName').value.trim();
+    if (!name) { showToast('Please enter your name.', 'warn'); return; }
+    const desc = document.getElementById('rDesc').value.trim();
+    if (!desc) { showToast('Please describe the issue.', 'warn'); return; }
+    const loc = document.getElementById('rLocation').value.trim();
+    if (!loc) { showToast('Please provide a location.', 'warn'); return; }
+
+    const issue = {
+      id: 'FH-' + nextId++, name, category: cat, desc,
+      location: loc, status: 'Submitted', priority: getPriority(cat),
+      date: new Date().toISOString().slice(0,10),
+      photo: '', afterPhoto: '',
+      log: [{ action: 'Submitted', time: new Date().toLocaleString(), by: name }]
+    };
+    issues.unshift(issue);
+    karmaScore = Math.min(100, karmaScore + 5);
+    document.getElementById('ticketId').textContent = issue.id;
+
+    // Reset form
+    ['rAddr','rContact','rDesc','rLocation','rOtherCategory'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+    document.getElementById('rName').value = storedName;
+    document.getElementById('rCategory').selectedIndex = 0;
+    document.getElementById('gpsMsg').style.display = 'none';
+    document.getElementById('photoName').textContent = '';
+    document.getElementById('uploadBox').classList.remove('has-file');
+    document.getElementById('urgencyBox').style.display = 'none';
+    document.getElementById('otherCatGroup').style.display = 'none';
+
+    navTo('confirm');
+    showToast('+5 Trust Points! Report submitted successfully.', 'success');
+  }
+
+  // ===== MY ISSUES =====
+  function renderIssues() {
+    const mine = issues.filter(i => i.name === storedName || i.name === 'Ali Khan');
+    const c = document.getElementById('submissionsList');
+    if (!mine.length) {
+      c.innerHTML = `<div class="es">
+        <div class="es-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <h3>No submissions yet</h3>
+        <p>Your reported issues will appear here.</p>
+        <button onclick="navTo('report')" class="btn btn-primary" style="border-radius:11px;padding:.7rem 1.5rem">Report an Issue</button>
+      </div>`;
+      return;
+    }
+    const flow = ['Submitted','Reviewed','Dispatched','Resolved'];
+    c.innerHTML = mine.map(i => {
+      const pct = { Submitted:25, Reviewed:50, Dispatched:75, Resolved:100 }[i.status] || 0;
+      const resolved = i.status === 'Resolved' ? `
+        <div style="margin-top:1rem;padding:.875rem 1rem;background:var(--success-bg);border:1px solid rgba(16,185,129,.2);border-radius:10px">
+          <p style="font-size:.82rem;font-weight:700;color:#065f46;margin-bottom:.25rem">✓ Issue Resolved</p>
+          <p style="font-size:.78rem;color:#047857">Resolved in approx. ${Math.floor(Math.random()*48+24)} hours.</p>
+        </div>` : '';
+      const steps = flow.map(s => {
+        const done = flow.indexOf(s) <= flow.indexOf(i.status);
+        return `<span style="font-size:.62rem;font-weight:700;color:${done?'var(--teal)':'var(--gray-300)'}">${s}</span>`;
+      }).join('');
+      return `<div class="ic">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:.875rem">
+          <div>
+            <p style="font-weight:700;font-size:.975rem;color:var(--gray-900)">${i.category}</p>
+            <p style="font-size:.72rem;color:var(--gray-400);margin-top:3px" class="mono">${i.id} · ${i.date}</p>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-shrink:0">${prioTag(i.priority)} ${statusPill(i.status)}</div>
+        </div>
+        <p style="font-size:.82rem;color:var(--gray-500);margin-bottom:.625rem">📍 ${i.location}</p>
+        <p style="font-size:.83rem;color:var(--gray-500);line-height:1.6;margin-bottom:1rem">${i.desc}</p>
+        <div style="display:flex;justify-content:space-between;margin-bottom:.35rem">${steps}</div>
+        <div class="progress-track" style="margin-bottom:1rem"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <p style="font-size:.68rem;color:var(--gray-400);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:.625rem">Progress Log</p>
+        <div class="timeline">
+          ${i.log.map((l,idx) => `
+            <div class="timeline-item">
+              <div class="timeline-spine">
+                <div class="timeline-dot"></div>
+                ${idx<i.log.length-1?'<div class="timeline-line"></div>':''}
+              </div>
+              <div class="timeline-body">
+                <p class="timeline-action">${l.action}</p>
+                <p class="timeline-meta">${l.time} — ${l.by}</p>
+              </div>
+            </div>`).join('')}
+        </div>
+        ${resolved}
+      </div>`;
+    }).join('');
+  }
+
+  // ===== ALERTS =====
+  function renderAlerts() {
+    document.getElementById('alertBadge').style.display = 'none';
+    const c = document.getElementById('alertList');
+    c.innerHTML = notificationsData.map(n => `
+      <div class="al-card ${n.read?'':'al-unread'}">
+        <div style="width:38px;height:38px;border-radius:50%;background:${n.read?'var(--gray-100)':'var(--teal-mist)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${n.read?'var(--gray-400)':'var(--teal)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </div>
+        <div style="flex:1">
+          <p style="font-size:.875rem;font-weight:${n.read?'400':'600'};color:var(--gray-700)">${n.text}</p>
+          <p style="font-size:.72rem;color:var(--gray-400);margin-top:3px">${n.time}</p>
+        </div>
+        ${!n.read?'<div class="al-dot"></div>':''}
+      </div>`).join('');
+  }
+</script>
+</body>
+</html>

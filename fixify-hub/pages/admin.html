@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixiFy Hub — Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* === DARK SLATE ADMIN SIDEBAR === */
+    .sidebar {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 60%, #1e3a5f 100%);
+      border-right: none;
+      box-shadow: 4px 0 30px rgba(0,0,0,.22);
+    }
+    .sidebar-logo { border-bottom: 1px solid rgba(255,255,255,.08); }
+    .logo-text strong { color: #fff; font-size: 1rem; }
+    .logo-text span   { color: rgba(255,255,255,.4); }
+    .logo-mark { background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.18); }
+
+    .nav-item { color: rgba(255,255,255,.55); border-radius: 10px; margin: 1px 8px; }
+    .nav-item svg { opacity: .7; }
+    .nav-item:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.9); }
+    .nav-item:hover svg { opacity: 1; }
+    .nav-item.active {
+      background: rgba(13,148,136,.22);
+      color: #5eead4;
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 #0d9488;
+    }
+    .nav-item.active svg { opacity: 1; }
+
+    .sidebar-footer { border-top: 1px solid rgba(255,255,255,.08); }
+    .sidebar-user:hover { background: rgba(255,255,255,.07); border-radius: 10px; }
+    .user-info strong { color: #fff; }
+    .user-info span   { color: rgba(255,255,255,.4); }
+    .user-avatar { background: rgba(13,148,136,.3); color: #5eead4; font-weight:700; border:1.5px solid rgba(13,148,136,.4); }
+    .btn-ghost { color: rgba(255,255,255,.5); }
+    .btn-ghost:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .sidebar-toggle { background: #1e293b; border-color: transparent; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+    .sidebar-toggle svg { color: #fff; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <strong>FixiFy Hub</strong>
+        <span>Admin Panel</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" id="nav-dashboard" onclick="navTo('dashboard')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" id="nav-issues" onclick="navTo('issues')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        All Issues
+      </div>
+      <div class="nav-item" id="nav-analytics" onclick="navTo('analytics')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </div>
+      <div class="nav-item" id="nav-settings" onclick="navTo('settings')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" style="background:var(--gray-200);color:var(--gray-600)">AD</div>
+        <div class="user-info">
+          <strong id="sidebarAdminUser">admin</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-full" style="margin-top:.5rem;font-size:.8rem" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile toggle -->
+  <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <main class="main-content">
+
+    <!-- ===== SCREEN: DASHBOARD ===== -->
+    <div id="screen-dashboard" class="screen active">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Manage and resolve civic issues</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+      <div class="page-body">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Issues</div><div class="stat-value" id="aTotal">0</div></div>
+          <div class="stat-card"><div class="stat-label">Open</div><div class="stat-value" id="aOpen" style="color:#2563eb">0</div></div>
+          <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-value" id="aProgress" style="color:var(--warn)">0</div></div>
+          <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-value" id="aResolved" style="color:var(--success)">0</div></div>
+          <div class="stat-card"><div class="stat-label">Duplicates</div><div class="stat-value" id="aDup" style="color:var(--danger)">0</div></div>
+        </div>
+
+        <!-- Filters -->
+        <div style="display:flex;gap:.625rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center">
+          <div class="search-wrap" style="flex:1;min-width:180px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="adminSearch" class="inp" placeholder="Search issues..." oninput="renderIssueTable()">
+          </div>
+          <select id="adminFilter" class="inp" style="width:auto;min-width:130px" onchange="renderIssueTable()">
+            <option value="">All Status</option>
+            <option>Submitted</option><option>Reviewed</option><option>Dispatched</option><option>Resolved</option><option>Duplicate</option>
+          </select>
+          <select id="adminPrio" class="inp" style="width:auto;min-width:120px" onchange="renderIssueTable()">
+            <option value="">All Priority</option>
+            <option>High</option><option>Medium</option><option>Low</option>
+          </select>
+          <select id="adminSort" class="inp" style="width:auto;min-width:130px" onchange="renderIssueTable()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="priority">By Priority</option>
+          </select>
+        </div>
+        <div id="adminTable"></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: ISSUE DETAIL ===== -->
+    <div id="screen-detail" class="screen">
+      <div class="page-header">
+        <button onclick="navTo('dashboard')" class="btn btn-ghost btn-sm" style="margin-bottom:.5rem;padding-left:0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          Back to Dashboard
+        </button>
+        <h1 id="detailTitle">Issue Detail</h1>
+      </div>
+      <div class="page-body" style="max-width:680px">
+        <div id="detailContent"></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: ANALYTICS ===== -->
+    <div id="screen-analytics" class="screen">
+      <div class="page-header">
+        <h1>Analytics</h1>
+        <p>Overview of issue trends and resolution performance</p>
+      </div>
+      <div class="page-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+          <div class="card" style="padding:1.5rem">
+            <p style="font-size:.8rem;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1rem">Issues by Category</p>
+            <div id="catChart"></div>
+          </div>
+          <div class="card" style="padding:1.5rem">
+            <p style="font-size:.8rem;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1rem">Resolution Rate</p>
+            <div id="resChart"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:1.5rem">
+          <p style="font-size:.8rem;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1rem">Weekly Submissions</p>
+          <div class="trend-bar-wrap" id="trendChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: SETTINGS ===== -->
+    <div id="screen-settings" class="screen">
+      <div class="page-header">
+        <h1>Settings</h1>
+        <p>Manage your admin account credentials</p>
+      </div>
+      <div class="page-body" style="max-width:480px">
+
+        <div class="card" style="padding:1.5rem;margin-bottom:1rem">
+          <p style="font-size:.85rem;font-weight:700;color:var(--gray-800);margin-bottom:1rem">Change Username</p>
+          <div style="display:flex;flex-direction:column;gap:.75rem">
+            <div class="form-group">
+              <label class="form-label">Current Username</label>
+              <input id="setCurrentUser" class="inp" placeholder="Your current username">
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Username</label>
+              <input id="setNewUser" class="inp" placeholder="Choose a new username">
+            </div>
+            <button onclick="changeUsername()" class="btn btn-primary">Update Username</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:1.5rem;margin-bottom:1rem">
+          <p style="font-size:.85rem;font-weight:700;color:var(--gray-800);margin-bottom:1rem">Change Password</p>
+          <div style="display:flex;flex-direction:column;gap:.75rem">
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input id="setCurrentPass" type="password" class="inp" placeholder="Current password">
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password</label>
+              <input id="setNewPass" type="password" class="inp" placeholder="New password">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm New Password</label>
+              <input id="setConfirmPass" type="password" class="inp" placeholder="Repeat new password">
+            </div>
+            <button onclick="changePassword()" class="btn btn-primary">Update Password</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:1.5rem">
+          <p style="font-size:.85rem;font-weight:700;color:var(--gray-800);margin-bottom:.875rem">Account Information</p>
+          <div class="info-row">
+            <span class="info-label">Username</span>
+            <span class="info-value" id="dispAdminUser">admin</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Role</span>
+            <span class="info-value" style="color:var(--teal)">Administrator</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Last Login</span>
+            <span class="info-value" id="lastLoginTime">—</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../js/data.js"></script>
+<script>
+  // ===== AUTH CHECK =====
+  if (sessionStorage.getItem('fh_adminAuth') !== '1') {
+    window.location.href = '../index.html';
+  }
+
+  // ===== INIT =====
+  const dispUser = localStorage.getItem('fh_adminUser') || 'admin';
+  document.getElementById('sidebarAdminUser').textContent = dispUser;
+  document.getElementById('dispAdminUser').textContent = dispUser;
+  document.getElementById('lastLoginTime').textContent = new Date().toLocaleString();
+
+  function doLogout() {
+    sessionStorage.removeItem('fh_adminAuth');
+    window.location.href = '../index.html';
+  }
+
+  // ===== NAVIGATION =====
+  function navTo(page) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const screen = document.getElementById('screen-' + page);
+    if (screen) screen.classList.add('active');
+    const navEl = document.getElementById('nav-' + page);
+    if (navEl) navEl.classList.add('active');
+    if (page === 'dashboard') renderDashboard();
+    if (page === 'analytics') renderAnalytics();
+    document.getElementById('sidebar').classList.remove('open');
+  }
+
+  // ===== DASHBOARD / ISSUE TABLE =====
+  function renderDashboard() {
+    document.getElementById('aTotal').textContent = issues.length;
+    document.getElementById('aOpen').textContent = issues.filter(i => i.status === 'Submitted').length;
+    document.getElementById('aProgress').textContent = issues.filter(i => ['Reviewed','Dispatched'].includes(i.status)).length;
+    document.getElementById('aResolved').textContent = issues.filter(i => i.status === 'Resolved').length;
+    document.getElementById('aDup').textContent = issues.filter(i => i.status === 'Duplicate').length;
+    renderIssueTable();
+  }
+
+  function renderIssueTable() {
+    renderDashboardStats();
+    const search = (document.getElementById('adminSearch')?.value || '').toLowerCase();
+    const filterS = document.getElementById('adminFilter')?.value || '';
+    const filterP = document.getElementById('adminPrio')?.value || '';
+    const sort = document.getElementById('adminSort')?.value || 'newest';
+
+    let filtered = issues.filter(i => {
+      if (search && !i.category.toLowerCase().includes(search) && !i.id.toLowerCase().includes(search)
+        && !i.desc.toLowerCase().includes(search) && !i.name.toLowerCase().includes(search)) return false;
+      if (filterS && i.status !== filterS) return false;
+      if (filterP && i.priority !== filterP) return false;
+      return true;
+    });
+
+    if (sort === 'oldest') filtered.sort((a, b) => a.date.localeCompare(b.date));
+    else if (sort === 'priority') { const o = { High: 0, Medium: 1, Low: 2 }; filtered.sort((a, b) => o[a.priority] - o[b.priority]); }
+    else filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+    const c = document.getElementById('adminTable');
+    if (!filtered.length) {
+      c.innerHTML = '<div class="card" style="padding:2.5rem;text-align:center;color:var(--gray-400);font-size:.875rem">No issues match your filters.</div>';
+      return;
+    }
+    c.innerHTML = filtered.map(i => `
+      <div class="issue-row" style="grid-template-columns:auto 1fr auto auto auto" onclick="showDetail('${i.id}')">
+        <span class="mono" style="font-size:.72rem;color:var(--teal);font-weight:600">${i.id}</span>
+        <div>
+          <p style="font-weight:600;font-size:.875rem;color:var(--gray-800)">${i.category}</p>
+          <p style="font-size:.72rem;color:var(--gray-400);margin-top:1px">${i.name} &middot; ${i.location}</p>
+        </div>
+        ${prioTag(i.priority)}
+        ${statusPill(i.status)}
+        <div style="display:flex;gap:.375rem" onclick="event.stopPropagation()">
+          ${i.status !== 'Resolved' && i.status !== 'Duplicate' && i.status !== 'Rejected'
+            ? `<button class="btn btn-success btn-sm" onclick="quickResolve('${i.id}')">Resolve</button>
+               <button class="btn btn-outline btn-sm" onclick="quickDuplicate('${i.id}')">Duplicate</button>`
+            : `<span style="font-size:.75rem;color:var(--success);font-weight:500">Done</span>`}
+        </div>
+      </div>`).join('');
+  }
+
+  function renderDashboardStats() {
+    document.getElementById('aTotal').textContent = issues.length;
+    document.getElementById('aOpen').textContent = issues.filter(i => i.status === 'Submitted').length;
+    document.getElementById('aProgress').textContent = issues.filter(i => ['Reviewed','Dispatched'].includes(i.status)).length;
+    document.getElementById('aResolved').textContent = issues.filter(i => i.status === 'Resolved').length;
+    document.getElementById('aDup').textContent = issues.filter(i => i.status === 'Duplicate').length;
+  }
+
+  function quickResolve(id) {
+    resolveIssue(id);
+    renderIssueTable();
+    showToast(`${id} marked as resolved.`, 'success');
+  }
+
+  function quickDuplicate(id) {
+    markDuplicate(id);
+    renderIssueTable();
+    showToast(`${id} marked as duplicate.`, 'warn');
+  }
+
+  // ===== DETAIL =====
+  function showDetail(id) {
+    const i = issues.find(x => x.id === id);
+    if (!i) return;
+    document.getElementById('detailTitle').textContent = i.category;
+
+    let actionsHTML = '';
+    if (i.status === 'Resolved') {
+      actionsHTML = `<div class="resolution-box">
+        <h4>Resolution Validation — Before &amp; After</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-top:.75rem">
+          <div>
+            <p style="font-size:.72rem;color:var(--gray-400);margin-bottom:.375rem">Before (Citizen Photo)</p>
+            <div style="height:150px;background:var(--gray-100);border-radius:8px;border:1px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--gray-400)">No image uploaded</div>
+          </div>
+          <div>
+            <p style="font-size:.72rem;color:var(--gray-400);margin-bottom:.375rem">After (Admin Photo)</p>
+            <div style="height:150px;background:var(--gray-100);border-radius:8px;border:1px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--gray-400)">No image uploaded</div>
+          </div>
+        </div>
+      </div>`;
+    } else {
+      actionsHTML = `<div class="actions-box">
+        <h4>Admin Actions</h4>
+        <div class="actions-row">
+          <button onclick="doAdvance('${i.id}')" class="btn btn-primary btn-sm">Advance Status</button>
+          <button onclick="doResolve('${i.id}')" class="btn btn-success btn-sm">Resolve</button>
+          <button onclick="doDuplicate('${i.id}')" class="btn btn-outline btn-sm">Mark Duplicate</button>
+          <button onclick="doReject('${i.id}')" class="btn btn-danger btn-sm">Reject</button>
+          <button onclick="doDispatch('${i.id}')" class="btn btn-outline btn-sm">Dispatch Crew</button>
+        </div>
+        <div style="margin-top:1.125rem">
+          <p class="form-label" style="margin-bottom:.375rem">Upload After Photo</p>
+          <label class="upload-zone">
+            <input type="file" style="display:none" accept="image/*">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-400)"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p>Click to upload resolution photo</p>
+          </label>
+        </div>
+        <div style="margin-top:1rem">
+          <p class="form-label" style="margin-bottom:.375rem">Internal Notes</p>
+          <textarea class="inp" rows="2" placeholder="Add notes for internal records..."></textarea>
+        </div>
+      </div>`;
+    }
+
+    document.getElementById('detailContent').innerHTML = `
+      <div class="card" style="padding:1.75rem">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem">
+          <div>
+            <p class="mono" style="font-size:.73rem;color:var(--gray-400)">${i.id}</p>
+            <p style="font-size:.825rem;color:var(--gray-500);margin-top:.25rem">
+              ${i.location} &middot; ${i.date}
+            </p>
+          </div>
+          <div style="display:flex;gap:.5rem">${prioTag(i.priority)} ${statusPill(i.status)}</div>
+        </div>
+        <p style="font-size:.9rem;line-height:1.65;color:var(--gray-700);margin-bottom:.875rem">${i.desc}</p>
+        <p style="font-size:.8rem;color:var(--gray-400)">Reported by: <strong style="color:var(--gray-600)">${i.name}</strong></p>
+        <div class="divider"></div>
+        <p style="font-size:.72rem;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.75rem">Resolution History</p>
+        <div class="timeline">
+          ${i.log.map((l, idx) => `
+            <div class="timeline-item">
+              <div class="timeline-spine">
+                <div class="timeline-dot"></div>
+                ${idx < i.log.length - 1 ? '<div class="timeline-line"></div>' : ''}
+              </div>
+              <div class="timeline-body">
+                <p class="timeline-action">${l.action}</p>
+                <p class="timeline-meta">${l.time} &mdash; ${l.by}</p>
+              </div>
+            </div>`).join('')}
+        </div>
+        ${actionsHTML}
+      </div>`;
+
+    navTo('detail');
+    document.getElementById('nav-issues').classList.add('active');
+  }
+
+  function doAdvance(id) {
+    const i = advanceStatus(id);
+    showToast(`${id} advanced to ${i.status}.`, 'info');
+    showDetail(id);
+  }
+  function doResolve(id) {
+    resolveIssue(id);
+    showToast(`${id} resolved.`, 'success');
+    showDetail(id);
+  }
+  function doDuplicate(id) {
+    markDuplicate(id);
+    showToast(`${id} marked as duplicate.`, 'warn');
+    navTo('dashboard');
+  }
+  function doReject(id) {
+    rejectIssue(id);
+    showToast(`${id} rejected.`, 'error');
+    navTo('dashboard');
+  }
+  function doDispatch(id) {
+    assignCrew(id);
+    showToast(`Crew dispatched for ${id}.`, 'success');
+    showDetail(id);
+  }
+
+  // ===== ANALYTICS =====
+  function renderAnalytics() {
+    const cats = {};
+    issues.forEach(i => { cats[i.category] = (cats[i.category] || 0) + 1; });
+    const max = Math.max(...Object.values(cats));
+    document.getElementById('catChart').innerHTML = Object.entries(cats).map(([k, v]) => `
+      <div class="cat-bar-row">
+        <span class="cat-label">${k}</span>
+        <div class="cat-track">
+          <div class="cat-fill" style="width:${v/max*100}%"><span>${v}</span></div>
+        </div>
+      </div>`).join('');
+
+    const total = issues.length;
+    const resolved = issues.filter(i => i.status === 'Resolved').length;
+    const rate = Math.round(resolved / total * 100);
+    document.getElementById('resChart').innerHTML = `
+      <div style="text-align:center;padding:1rem 0">
+        <div class="ring-chart" style="--p:${rate};width:100px;height:100px;margin:0 auto .875rem">
+          <span class="ring-value" style="font-size:1.3rem">${rate}%</span>
+        </div>
+        <p style="font-size:.82rem;color:var(--gray-500)">${resolved} of ${total} issues resolved</p>
+      </div>`;
+
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const vals = [3, 5, 2, 7, 4, 1, 6];
+    const mx = Math.max(...vals);
+    document.getElementById('trendChart').innerHTML = days.map((d, i) => `
+      <div class="trend-col">
+        <div class="trend-bar" style="height:${vals[i]/mx*100}%"></div>
+        <span class="trend-label">${d}</span>
+      </div>`).join('');
+  }
+
+  // ===== SETTINGS (override from data.js with UI updates) =====
+  function changeUsername() {
+    const cur = document.getElementById('setCurrentUser').value.trim();
+    const nw = document.getElementById('setNewUser').value.trim();
+    if (!cur || !nw) { showToast('Please fill in both fields.', 'warn'); return; }
+    if (cur !== ADMIN_USER) { showToast('Current username is incorrect.', 'error'); return; }
+    if (nw.length < 3) { showToast('Username must be at least 3 characters.', 'warn'); return; }
+    ADMIN_USER = nw;
+    localStorage.setItem('fh_adminUser', nw);
+    document.getElementById('dispAdminUser').textContent = nw;
+    document.getElementById('sidebarAdminUser').textContent = nw;
+    document.getElementById('setCurrentUser').value = '';
+    document.getElementById('setNewUser').value = '';
+    showToast('Username updated successfully.', 'success');
+  }
+
+  function changePassword() {
+    const cur = document.getElementById('setCurrentPass').value;
+    const nw = document.getElementById('setNewPass').value;
+    const cf = document.getElementById('setConfirmPass').value;
+    if (!cur || !nw || !cf) { showToast('Please fill in all fields.', 'warn'); return; }
+    if (cur !== ADMIN_PASS) { showToast('Current password is incorrect.', 'error'); return; }
+    if (nw.length < 4) { showToast('Password must be at least 4 characters.', 'warn'); return; }
+    if (nw !== cf) { showToast('New passwords do not match.', 'error'); return; }
+    ADMIN_PASS = nw;
+    localStorage.setItem('fh_adminPass', nw);
+    document.getElementById('setCurrentPass').value = '';
+    document.getElementById('setNewPass').value = '';
+    document.getElementById('setConfirmPass').value = '';
+    showToast('Password updated successfully.', 'success');
+  }
+
+  function exportCSV() {
+    showToast('CSV export started...', 'info');
+    setTimeout(() => showToast('Export complete.', 'success'), 1500);
+  }
+
+  // Init
+  renderDashboard();
+</script>
+</body>
+</html>
